@@ -1,8 +1,5 @@
 package dev.chocoboy.cascade.client;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import dev.chocoboy.cascade.engine.effect.BlendMode;
 import dev.chocoboy.cascade.engine.effect.EmitterSpec;
 import dev.chocoboy.cascade.engine.effect.Particle;
@@ -13,7 +10,6 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,14 +28,6 @@ public final class ScreenVfxManager {
     private static final ScreenVfxManager INSTANCE = new ScreenVfxManager();
     private static final Logger LOGGER = LoggerFactory.getLogger("Cascade");
 
-    public static final RenderPipeline ADDITIVE = RenderPipeline.builder()
-            .withLocation(Identifier.fromNamespaceAndPath("cascade", "screen_additive"))
-            // Your shader configuration
-            .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
-            .build();
-
-    public static final GuiPipeline GUI_ADDITIVE =
-            GuiPipeline.of(() -> ADDITIVE);
 
     // screen effects are cosmetic, so cap them rather than risk unbounded growth under spam
     private static final int MAX_EFFECTS = 64;
@@ -129,7 +117,7 @@ public final class ScreenVfxManager {
             gui.pose().translate(entry.x() + p.pos.x(), entry.y() + p.pos.y());
             gui.pose().rotate(p.rotation);
             gui.pose().scale(s / BASE_EXTENT);
-            gui.blit(GUI_ADDITIVE, ParticleAtlas.textureId(), -BASE_EXTENT, -BASE_EXTENT,
+            gui.blit(pipeline, ParticleAtlas.textureId(), -BASE_EXTENT, -BASE_EXTENT,
                     u, v, BASE_EXTENT * 2, BASE_EXTENT * 2, uvW, uvH, texW, texH, argb);
             gui.pose().popMatrix();
         }

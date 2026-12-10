@@ -21,12 +21,12 @@ import net.minecraft.resources.Identifier;
 // another package
 public final class BloomBlit {
 
-    // vanilla's entity_outline_blit config (screenquad + blit_screen over a fullscreen triangle, sampling
+    // vanilla's entity_outline_blit config (screentriangle + blit_screen over a fullscreen triangle, sampling
     // InSampler) rebuilt on the public builder, with the blend swapped to additive. the derivation cannot
     // ride toBuilder, which is loader-widened api fabric does not see
     public static final RenderPipeline PIPELINE = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("cascade", "bloom_blit"))
-            .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+            .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
             .withFragmentShader(Identifier.withDefaultNamespace("core/blit_screen"))
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
