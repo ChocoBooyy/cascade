@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -41,14 +44,20 @@ final class CascadeBatcher {
             staging = new StagedVertexBuffer(() -> "Cascade", INITIAL_BYTES);
         }
         List<Staged> staged = new ArrayList<>(order.size());
+        RenderPassLayout layout = RenderPassLayout.simple(
+                "cascade vfx",
+                target.getColorTexture().getFormat()
+        );
+
+        RenderPassDescriptor.Builder builder =
+                RenderPassDescriptor.builder(layout);
+
         try {
             for (RenderType type : order) {
                 stage(type, groups.get(type), failures, staged);
             }
             staging.upload();
-            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "cascade vfx", target.getColorTextureView(), Optional.empty(),
-                    target.getDepthTextureView(), OptionalDouble.empty())) {
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(builder.build())) {
                 for (Staged s : staged) {
                     StagedVertexBuffer.ExecuteInfo info = staging.getExecuteInfo(s.draw());
                     if (info != null) {

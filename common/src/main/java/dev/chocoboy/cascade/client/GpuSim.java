@@ -1,22 +1,17 @@
 package dev.chocoboy.cascade.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.chocoboy.cascade.engine.effect.AttractorSpec;
 import dev.chocoboy.cascade.engine.effect.BlendMode;
 import dev.chocoboy.cascade.engine.effect.ComponentSpec;
@@ -130,15 +125,23 @@ public final class GpuSim {
                     GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, CONFIG_BYTES);
         }
         encoder.writeToBuffer(config.slice(), packed);
-        try (RenderPass pass = encoder.createRenderPass(
-                () -> "cascade gpu burst", target.getColorTextureView(), Optional.empty(),
-                target.getDepthTextureView(), OptionalDouble.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
+        RenderPassLayout layout = RenderPassLayout.simple(
+                "cascade gpu burst",
+                target.getColorTexture().getFormat()
+        );
+
+        RenderPassDescriptor.Builder builder =
+                RenderPassDescriptor.builder(layout);
+
+        try (RenderPass pass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(builder.build())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE,layout.subpass(0)));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("GpuBurstConfig", config);
             pass.setUniform("Sampler0",
                     Minecraft.getInstance().getTextureManager()
-                            .getTexture(ParticleAtlas.textureId()).getTextureView(),
+                            .getTexture(ParticleAtlas.textureId()).textureView(),
                     RenderSystem.getSamplerCache().getSampler(
                             AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
                             FilterMode.NEAREST, FilterMode.NEAREST, false));

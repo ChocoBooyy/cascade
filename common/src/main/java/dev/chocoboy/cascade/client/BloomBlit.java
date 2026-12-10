@@ -1,12 +1,14 @@
 package dev.chocoboy.cascade.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import java.util.Optional;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -35,12 +37,34 @@ public final class BloomBlit {
     }
 
     static void addTo(RenderTarget source, RenderTarget target) {
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> "cascade bloom composite", target.getColorTextureView(), Optional.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
+        RenderPassLayout layout = RenderPassLayout.simple(
+                "cascade bloom_blit",
+                target.getColorTexture().getFormat()
+        );
+
+        RenderPassDescriptor.Builder builder =
+                RenderPassDescriptor.builder(layout);
+
+        // Configure the color attachment using the descriptor API.
+
+        try (RenderPass pass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(builder.build())) {
+
+            pass.setPipeline(RenderSystem.getCompiledPipeline(
+                    PIPELINE,
+                    layout.subpass(0)
+            ));
+
             RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("InSampler", source.getColorTextureView(),
-                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+
+            pass.setUniform(
+                    "InSampler",
+                    source.getColorTextureView(),
+                    RenderSystem.getSamplerCache()
+                            .getClampToEdge(FilterMode.NEAREST)
+            );
+
             pass.draw(3, 1, 0, 0);
         }
     }

@@ -20,5 +20,7 @@ public final class CascadeClient {
         // device compile them upfront instead of hitching the first effect
         modBus.addListener((RegisterRenderPipelinesEvent event) ->
                 CorePipelines.all().forEach(event::registerPipeline));
+
+
     }
 }
