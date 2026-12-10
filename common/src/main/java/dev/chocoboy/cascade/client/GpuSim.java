@@ -22,8 +22,6 @@ import dev.chocoboy.cascade.engine.effect.GravitySpec;
 import dev.chocoboy.cascade.engine.effect.MeshId;
 import dev.chocoboy.cascade.engine.effect.VortexSpec;
 import java.nio.ByteBuffer;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
@@ -127,11 +125,13 @@ public final class GpuSim {
         encoder.writeToBuffer(config.slice(), packed);
         RenderPassLayout layout = RenderPassLayout.simple(
                 "cascade gpu burst",
-                target.getColorTexture().getFormat()
+                target.getColorTexture().getFormat(), target.getDepthTexture().getFormat()
         );
 
         RenderPassDescriptor.Builder builder =
                 RenderPassDescriptor.builder(layout);
+        builder.withAttachment(target.getColorTextureView());
+        builder.withAttachment(target.getDepthTextureView());
 
         try (RenderPass pass = RenderSystem.getDevice()
                 .createCommandEncoder()

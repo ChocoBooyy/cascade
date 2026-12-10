@@ -10,7 +10,6 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import java.util.Optional;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 
@@ -45,7 +44,7 @@ public final class BloomBlit {
         RenderPassDescriptor.Builder builder =
                 RenderPassDescriptor.builder(layout);
 
-        // Configure the color attachment using the descriptor API.
+        builder.withAttachment(target.getColorTextureView());
 
         try (RenderPass pass = RenderSystem.getDevice()
                 .createCommandEncoder()

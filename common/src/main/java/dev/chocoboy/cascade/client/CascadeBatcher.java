@@ -8,8 +8,6 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
@@ -44,13 +42,11 @@ final class CascadeBatcher {
             staging = new StagedVertexBuffer(() -> "Cascade", INITIAL_BYTES);
         }
         List<Staged> staged = new ArrayList<>(order.size());
-        RenderPassLayout layout = RenderPassLayout.simple(
-                "cascade vfx",
-                target.getColorTexture().getFormat()
-        );
-
-        RenderPassDescriptor.Builder builder =
-                RenderPassDescriptor.builder(layout);
+        RenderPassLayout layout = RenderPassLayout.simple("cascade vfx",
+                target.getColorTexture().getFormat(), target.getDepthTexture().getFormat());
+        RenderPassDescriptor.Builder builder = RenderPassDescriptor.builder(layout);
+        builder.withAttachment(target.getColorTextureView());
+        builder.withAttachment(target.getDepthTextureView());
 
         try {
             for (RenderType type : order) {

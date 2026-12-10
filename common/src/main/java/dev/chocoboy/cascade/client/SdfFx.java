@@ -10,8 +10,6 @@ import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.*;
 
 import java.nio.ByteBuffer;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -64,11 +62,13 @@ public final class SdfFx {
         // the frame's target is the main one or the bloom capture, so volumes bloom too
         RenderPassLayout layout = RenderPassLayout.simple(
                 "cascade sdf volume",
-                target.getColorTexture().getFormat()
+                target.getColorTexture().getFormat(), target.getDepthTexture().getFormat()
         );
 
         RenderPassDescriptor.Builder builder =
                 RenderPassDescriptor.builder(layout);
+        builder.withAttachment(target.getColorTextureView());
+        builder.withAttachment(target.getDepthTextureView());
 
 
         try (RenderPass pass = RenderSystem.getDevice()
@@ -79,7 +79,6 @@ public final class SdfFx {
                     PIPELINE,
                     layout.subpass(0)
             ));
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE,layout.subpass(0)));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("SdfConfig", config);
             pass.draw(6, 1, 0, 0);
