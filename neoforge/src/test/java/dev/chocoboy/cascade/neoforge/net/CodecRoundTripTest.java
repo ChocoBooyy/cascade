@@ -1,8 +1,5 @@
 package dev.chocoboy.cascade.neoforge.net;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
@@ -53,6 +50,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 // the round-trip guard for the wire and json spec paths. the gametest server exits before any datapack
 // reload, so nothing else machine-checks that what an author writes is what a client decodes; this suite
@@ -190,7 +189,7 @@ class CodecRoundTripTest {
             JsonElement json = readShipped(name);
             EffectSpec decoded = EffectJson.EFFECT.parse(JsonOps.INSTANCE, json)
                     .getOrThrow(msg -> new AssertionError(name + ".json no longer parses: " + msg));
-            assertTrue(decoded.emitters().size() >= 1, name);
+            assertFalse(decoded.emitters().isEmpty(), name);
         }
     }
 
