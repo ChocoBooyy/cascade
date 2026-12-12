@@ -13,8 +13,8 @@
     "client": [ "dev.chocoboy.cascade.fabric.client.CascadeFabricClient" ]
   },
   "depends": {
-    "fabricloader": ">=0.19",
-    "minecraft": "~26.3",
+    "fabricloader": ">=0.20",
+    "minecraft": "~26.4",
     "java": ">=25",
     "fabric-api": "*"
   }

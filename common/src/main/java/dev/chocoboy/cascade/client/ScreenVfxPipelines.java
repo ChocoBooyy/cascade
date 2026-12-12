@@ -1,11 +1,12 @@
 package dev.chocoboy.cascade.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 
@@ -18,6 +19,12 @@ public final class ScreenVfxPipelines {
 
     public static final RenderPipeline ADDITIVE = build("gui_textured_additive", BlendFunction.ADDITIVE);
     public static final RenderPipeline ALPHA = build("gui_textured_alpha", BlendFunction.TRANSLUCENT);
+
+    public static final GuiPipeline GUI_ADDITIVE =
+            GuiPipeline.of(() -> ADDITIVE);
+
+    public static final GuiPipeline GUI_ALPHA =
+            GuiPipeline.of(() -> ALPHA);
 
     private ScreenVfxPipelines() {
     }

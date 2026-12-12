@@ -1,5 +1,7 @@
 package dev.chocoboy.cascade.fabric.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import dev.chocoboy.cascade.client.CascadeClientHandler;
 import dev.chocoboy.cascade.client.CascadeRenderTypes;
 import dev.chocoboy.cascade.client.CoreRenderTypes;
@@ -36,14 +38,15 @@ public final class CascadeFabricClient implements ClientModInitializer {
             ScreenVfxManager.get().tick();
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("cascade", "screen_vfx"),
-                (gui, tickCounter) -> ScreenVfxManager.get().render(gui));
+                gui -> ScreenVfxManager.get().render(gui));
         // the other level events fire inside the main render pass, where uploads, depth copies and passes of
-        // our own cannot run. END_MAIN fires once that pass has closed, with the view matrix still in place
-        LevelRenderEvents.END_MAIN.register(context -> {
+        // our own cannot run. AFTER_RENDER_PASS fires once the main pass has closed
+        LevelRenderEvents.AFTER_RENDER_PASS.register(context -> {
             Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
-            VfxRenderManager.get().render(context.poseStack(), camera.rotation(), camera.position());
+            PoseStack pose = new PoseStack();
+            VfxRenderManager.get().render(pose, camera.rotation(), camera.position());
             // the bloom capture re-renders now and post fx runs after the effects so it captures them
-            PostFx.captureVfx(context.poseStack(), camera.rotation(), camera.position());
+            PostFx.captureVfx(pose, camera.rotation(), camera.position());
             PostFx.process(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
         });
     }
