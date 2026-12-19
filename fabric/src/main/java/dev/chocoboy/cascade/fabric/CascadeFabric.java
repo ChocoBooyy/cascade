@@ -1,7 +1,7 @@
 package dev.chocoboy.cascade.fabric;
 
 import dev.chocoboy.cascade.CascadeCommon;
-import dev.chocoboy.cascade.IPlatformHelper;
+import dev.chocoboy.cascade.CascadeEffects;
 import dev.chocoboy.cascade.Vfx;
 import dev.chocoboy.cascade.VfxSequencer;
 import dev.chocoboy.cascade.net.BeamPayload;
@@ -18,21 +18,21 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 
-public final class CascadeFabric implements ModInitializer, IPlatformHelper {
+public final class CascadeFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        CascadeCommon.init(this);
+        CascadeCommon.init();
         Vfx.sender(new FabricNetworkSender());
         registerPayloads();
         ServerTickEvents.END_SERVER_TICK.register(server -> VfxSequencer.get().tick());
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricEffectsReload());
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
+                Identifier.fromNamespaceAndPath(CascadeCommon.MOD_ID, "effects"), new CascadeEffects());
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             registerDevCommand();
         }
@@ -59,9 +59,5 @@ public final class CascadeFabric implements ModInitializer, IPlatformHelper {
         s2c.register(DomePayload.TYPE, DomePayload.STREAM_CODEC);
         s2c.register(SdfPayload.TYPE, SdfPayload.STREAM_CODEC);
         s2c.register(ShakePayload.TYPE, ShakePayload.STREAM_CODEC);
-    }
-
-    @Override public RenderType createRenderType(String name, RenderSetup renderSetup) {
-        return RenderType.create(name,renderSetup);
     }
 }

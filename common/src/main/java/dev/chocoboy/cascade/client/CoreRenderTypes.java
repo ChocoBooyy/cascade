@@ -6,8 +6,6 @@ import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import java.util.function.Supplier;
-
-import dev.chocoboy.cascade.CascadeCommon;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
@@ -50,12 +48,12 @@ public final class CoreRenderTypes {
         if (sort) {
             setup.sortOnUpload();
         }
-        return CascadeCommon.PLATFORM.createRenderType(name, setup.createRenderSetup());
+        return RenderType.create(name, setup.createRenderSetup());
     }
 
     // an untextured lit type: no atlas, but the lightmap bound for the vendored lightmap vertex stage
     private static RenderType lightmapPlain(String name, RenderPipeline pipeline) {
-        return CascadeCommon.PLATFORM.createRenderType(name, RenderSetup.nonOitBuilder(pipeline)
+        return RenderType.create(name, RenderSetup.nonOitBuilder(pipeline)
                 .useLightmap()
                 .createRenderSetup());
     }
@@ -71,7 +69,7 @@ public final class CoreRenderTypes {
         if (sort) {
             setup.sortOnUpload();
         }
-        return CascadeCommon.PLATFORM.createRenderType(name, setup.createRenderSetup());
+        return RenderType.create(name, setup.createRenderSetup());
     }
 
     static final RenderType ADDITIVE = plain("cascade_additive", CorePipelines.ADDITIVE, false);
@@ -99,7 +97,7 @@ public final class CoreRenderTypes {
         if (lightmap) {
             setup.useLightmap();
         }
-        return CascadeCommon.PLATFORM.createRenderType(name, setup.createRenderSetup());
+        return RenderType.create(name, setup.createRenderSetup());
     }
 
     // the provider each loader installs at client init. a nested class so constructing it does not

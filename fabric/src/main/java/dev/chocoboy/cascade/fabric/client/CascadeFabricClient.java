@@ -1,7 +1,6 @@
 package dev.chocoboy.cascade.fabric.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-
 import dev.chocoboy.cascade.client.CascadeClientHandler;
 import dev.chocoboy.cascade.client.CascadeRenderTypes;
 import dev.chocoboy.cascade.client.CoreRenderTypes;
@@ -40,7 +39,8 @@ public final class CascadeFabricClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("cascade", "screen_vfx"),
                 gui -> ScreenVfxManager.get().render(gui));
         // the other level events fire inside the main render pass, where uploads, depth copies and passes of
-        // our own cannot run. AFTER_RENDER_PASS fires once the main pass has closed
+        // our own cannot run. AFTER_RENDER_PASS fires once that pass has closed. it hands out no pose stack,
+        // but the view rotation is still on the modelview stack, so an identity pose is enough
         LevelRenderEvents.AFTER_RENDER_PASS.register(context -> {
             Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
             PoseStack pose = new PoseStack();

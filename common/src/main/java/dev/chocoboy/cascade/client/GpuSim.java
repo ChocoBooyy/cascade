@@ -8,8 +8,13 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
-import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.chocoboy.cascade.engine.effect.AttractorSpec;
@@ -24,6 +29,7 @@ import dev.chocoboy.cascade.engine.effect.VortexSpec;
 import java.nio.ByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -123,20 +129,9 @@ public final class GpuSim {
                     GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, CONFIG_BYTES);
         }
         encoder.writeToBuffer(config.slice(), packed);
-        RenderPassLayout layout = RenderPassLayout.simple(
-                "cascade gpu burst",
-                target.getColorTexture().getFormat(), target.getDepthTexture().getFormat()
-        );
-
-        RenderPassDescriptor.Builder builder =
-                RenderPassDescriptor.builder(layout);
-        builder.withAttachment(target.getColorTextureView());
-        builder.withAttachment(target.getDepthTextureView());
-
-        try (RenderPass pass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(builder.build())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE,layout.subpass(0)));
+        try (RenderPass pass = encoder.createRenderPass(() -> "cascade gpu burst", RenderPassLayouts.COLOR_DEPTH,
+                target.getColorTextureView(), target.getDepthTextureView())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("GpuBurstConfig", config);
             pass.setUniform("Sampler0",

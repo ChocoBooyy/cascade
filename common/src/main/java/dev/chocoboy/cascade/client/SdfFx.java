@@ -6,11 +6,16 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
-import com.mojang.renderpearl.api.pipeline.*;
-
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import java.nio.ByteBuffer;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,7 +56,6 @@ public final class SdfFx {
     }
 
     // draws one volume from its packed std140 config; throws to the caller's fail-soft on any gpu error
-
     static void draw(ByteBuffer packed, RenderTarget target) {
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         if (config == null) {
@@ -60,25 +64,9 @@ public final class SdfFx {
         }
         encoder.writeToBuffer(config.slice(), packed);
         // the frame's target is the main one or the bloom capture, so volumes bloom too
-        RenderPassLayout layout = RenderPassLayout.simple(
-                "cascade sdf volume",
-                target.getColorTexture().getFormat(), target.getDepthTexture().getFormat()
-        );
-
-        RenderPassDescriptor.Builder builder =
-                RenderPassDescriptor.builder(layout);
-        builder.withAttachment(target.getColorTextureView());
-        builder.withAttachment(target.getDepthTextureView());
-
-
-        try (RenderPass pass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(builder.build())) {
-
-            pass.setPipeline(RenderSystem.getCompiledPipeline(
-                    PIPELINE,
-                    layout.subpass(0)
-            ));
+        try (RenderPass pass = encoder.createRenderPass(() -> "cascade sdf volume", RenderPassLayouts.COLOR_DEPTH,
+                target.getColorTextureView(), target.getDepthTextureView())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("SdfConfig", config);
             pass.draw(6, 1, 0, 0);

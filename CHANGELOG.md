@@ -3,6 +3,22 @@
 Notable changes to Cascade, newest first. Versions follow [semver](https://semver.org): the public API is
 stable across 1.x, and a breaking change would come with a 2.0.
 
+## 1.0.0+26.4 - Unreleased
+
+The Minecraft 26.4 port of the 1.0.0 release. The public API is unchanged.
+
+### Changed
+
+- Render passes open against 26.4's render pass layouts, which pipelines now compile per.
+- On Fabric, effects draw after the main render pass, since 26.4 moved `END_MAIN` inside it.
+- The particle atlas and the soft particle depth copy register through 26.4's texture providers.
+- The bloom composite and blur chain use 26.4's fullscreen triangle vertex stage.
+
+### Requirements
+
+- Minecraft 26.4, Java 25, NeoForge or Fabric with Fabric API. Earlier lines continue as `1.0.0+26.3`,
+  `1.0.0+26.2`, `1.0.0+26.1` and `1.0.0+1.21.1` on their own branches.
+
 ## 1.0.0+26.3 - 2026-10-20
 
 The Minecraft 26.3 port of the 1.0.0 release. The public API is unchanged.

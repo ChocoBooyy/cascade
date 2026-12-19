@@ -20,11 +20,8 @@ public final class ScreenVfxPipelines {
     public static final RenderPipeline ADDITIVE = build("gui_textured_additive", BlendFunction.ADDITIVE);
     public static final RenderPipeline ALPHA = build("gui_textured_alpha", BlendFunction.TRANSLUCENT);
 
-    public static final GuiPipeline GUI_ADDITIVE =
-            GuiPipeline.of(() -> ADDITIVE);
-
-    public static final GuiPipeline GUI_ALPHA =
-            GuiPipeline.of(() -> ALPHA);
+    public static final GuiPipeline GUI_ADDITIVE = GuiPipeline.of(() -> ADDITIVE);
+    public static final GuiPipeline GUI_ALPHA = GuiPipeline.of(() -> ALPHA);
 
     private ScreenVfxPipelines() {
     }
