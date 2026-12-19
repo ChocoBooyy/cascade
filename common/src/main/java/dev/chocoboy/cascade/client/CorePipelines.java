@@ -155,15 +155,18 @@ public final class CorePipelines {
             .build();
 
     // the gpu device compiles pipelines lazily on first draw; a loader that can pre-register them for an
-    // upfront compile (neoforge's register event) feeds this list through. built on call rather than held in
-    // a static: the hud pipelines build on worldBuilder above, so a static list naming them would read them
-    // half-initialized whenever the hud class is the first one touched
-    public static List<RenderPipeline> all() {
+    // upfront compile (neoforge's register event) feeds these lists through, split by the pass layout they
+    // draw in. built on call rather than held in a static: the hud pipelines build on worldBuilder above, so
+    // a static list naming them would read them half-initialized whenever the hud class is the first one touched
+    public static List<RenderPipeline> colorDepth() {
         return List.of(
                 ADDITIVE, TEXTURED_ADDITIVE, TEXTURED_ALPHA, SOLID, SOLID_LIT,
                 TEXTURED_ADDITIVE_LIT, TEXTURED_ALPHA_LIT,
                 TEXTURED_ALPHA_SOFT, TEXTURED_ALPHA_LIT_SOFT,
-                ScreenVfxPipelines.ADDITIVE, ScreenVfxPipelines.ALPHA,
-                BloomBlit.PIPELINE, SdfFx.PIPELINE, GpuSim.PIPELINE);
+                SdfFx.PIPELINE, GpuSim.PIPELINE);
+    }
+
+    public static List<RenderPipeline> colorOnly() {
+        return List.of(ScreenVfxPipelines.ADDITIVE, ScreenVfxPipelines.ALPHA, BloomBlit.PIPELINE);
     }
 }
