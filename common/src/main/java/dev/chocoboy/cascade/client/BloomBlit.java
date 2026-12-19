@@ -4,13 +4,12 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 
 // the bloom composite: adds the blurred capture over the frame. vanilla's blitAndBlendToTexture does this
@@ -36,34 +35,12 @@ public final class BloomBlit {
     }
 
     static void addTo(RenderTarget source, RenderTarget target) {
-        RenderPassLayout layout = RenderPassLayout.simple(
-                "cascade bloom_blit",
-                target.getColorTexture().getFormat()
-        );
-
-        RenderPassDescriptor.Builder builder =
-                RenderPassDescriptor.builder(layout);
-
-        builder.withAttachment(target.getColorTextureView());
-
-        try (RenderPass pass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(builder.build())) {
-
-            pass.setPipeline(RenderSystem.getCompiledPipeline(
-                    PIPELINE,
-                    layout.subpass(0)
-            ));
-
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "cascade bloom composite", RenderPassLayouts.COLOR_ONLY, target.getColorTextureView())) {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
-
-            pass.setUniform(
-                    "InSampler",
-                    source.getColorTextureView(),
-                    RenderSystem.getSamplerCache()
-                            .getClampToEdge(FilterMode.NEAREST)
-            );
-
+            pass.setUniform("InSampler", source.getColorTextureView(),
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(3, 1, 0, 0);
         }
     }
