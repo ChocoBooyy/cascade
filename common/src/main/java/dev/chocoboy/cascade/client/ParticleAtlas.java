@@ -5,14 +5,16 @@ import dev.chocoboy.cascade.CascadeCommon;
 import dev.chocoboy.cascade.engine.effect.SpriteId;
 import dev.chocoboy.cascade.engine.math.Noise;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 // builds the particle sprite sheet in code so the library ships no image assets. The sheet is a grid of
 // FRAMES columns by one row per SpriteId, each cell 128px and all white so the vertex color tints it.
 // Frame 0 is the still sprite; the later frames animate it (smoke boils and thins, the spark twinkles
 // out, the ring expands like a shockwave) so a system can flipbook across them over a particle's life.
-// Built once, lazily, on the render thread the first time a particle wants it.
+// Registered lazily on the render thread; the texture manager builds it on demand and on reload.
 public final class ParticleAtlas {
 
     static final int FRAMES = 4;
@@ -47,7 +49,7 @@ public final class ParticleAtlas {
         return HEIGHT;
     }
 
-    // builds and registers the atlas on first call. Must run on the render thread. public so a loader's
+    // registers the atlas on first call. Must run on the render thread. public so a loader's
     // render-type setup can guarantee the atlas exists before a RenderSetup resolves it to a gpu texture
     public static void ensureUploaded() {
         if (!uploaded) {
@@ -68,13 +70,18 @@ public final class ParticleAtlas {
     }
 
     private static void upload() {
-        NativeImage image = new NativeImage(WIDTH, HEIGHT, true);
-        for (SpriteId sprite : SpriteId.values()) {
-            for (int frame = 0; frame < FRAMES; frame++) {
-                paintCell(image, sprite, frame);
+        Minecraft.getInstance().getTextureManager().registerProvider(LOCATION, new TextureProvider2d() {
+            @Override
+            public TextureContents prepareState(ResourceManager resources, Identifier id) {
+                NativeImage image = new NativeImage(WIDTH, HEIGHT, true);
+                for (SpriteId sprite : SpriteId.values()) {
+                    for (int frame = 0; frame < FRAMES; frame++) {
+                        paintCell(image, sprite, frame);
+                    }
+                }
+                return new TextureContents(image, null);
             }
-        }
-        Minecraft.getInstance().getTextureManager().register(LOCATION, new DynamicTexture(() -> "cascade-atlas", image));
+        });
     }
 
     private static void paintCell(NativeImage image, SpriteId sprite, int frame) {
@@ -135,7 +142,7 @@ public final class ParticleAtlas {
                 yield (rim * 0.9f + fill * 0.3f + seam * 0.4f) * (1f - 0.3f * t);
             }
         };
-        return Math.round(Math.min(1f, Math.max(0f, a)) * 255f);
+        return Math.round(Math.clamp(a, 0f, 1f) * 255f);
     }
 
     private static float gauss(float d, float hardness) {

@@ -1,14 +1,15 @@
 package dev.chocoboy.cascade.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import java.util.Optional;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 
@@ -19,12 +20,12 @@ import net.minecraft.resources.Identifier;
 // another package
 public final class BloomBlit {
 
-    // vanilla's entity_outline_blit config (screenquad + blit_screen over a fullscreen triangle, sampling
+    // vanilla's entity_outline_blit config (screentriangle + blit_screen over a fullscreen triangle, sampling
     // InSampler) rebuilt on the public builder, with the blend swapped to additive. the derivation cannot
     // ride toBuilder, which is loader-widened api fabric does not see
     public static final RenderPipeline PIPELINE = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("cascade", "bloom_blit"))
-            .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+            .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
             .withFragmentShader(Identifier.withDefaultNamespace("core/blit_screen"))
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -35,12 +36,34 @@ public final class BloomBlit {
     }
 
     static void addTo(RenderTarget source, RenderTarget target) {
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> "cascade bloom composite", target.getColorTextureView(), Optional.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
+        RenderPassLayout layout = RenderPassLayout.simple(
+                "cascade bloom_blit",
+                target.getColorTexture().getFormat()
+        );
+
+        RenderPassDescriptor.Builder builder =
+                RenderPassDescriptor.builder(layout);
+
+        builder.withAttachment(target.getColorTextureView());
+
+        try (RenderPass pass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(builder.build())) {
+
+            pass.setPipeline(RenderSystem.getCompiledPipeline(
+                    PIPELINE,
+                    layout.subpass(0)
+            ));
+
             RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("InSampler", source.getColorTextureView(),
-                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+
+            pass.setUniform(
+                    "InSampler",
+                    source.getColorTextureView(),
+                    RenderSystem.getSamplerCache()
+                            .getClampToEdge(FilterMode.NEAREST)
+            );
+
             pass.draw(3, 1, 0, 0);
         }
     }

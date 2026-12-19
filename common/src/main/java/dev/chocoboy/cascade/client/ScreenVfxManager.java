@@ -1,6 +1,5 @@
 package dev.chocoboy.cascade.client;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.chocoboy.cascade.engine.effect.BlendMode;
 import dev.chocoboy.cascade.engine.effect.EmitterSpec;
 import dev.chocoboy.cascade.engine.effect.Particle;
@@ -10,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +27,7 @@ public final class ScreenVfxManager {
 
     private static final ScreenVfxManager INSTANCE = new ScreenVfxManager();
     private static final Logger LOGGER = LoggerFactory.getLogger("Cascade");
+
 
     // screen effects are cosmetic, so cap them rather than risk unbounded growth under spam
     private static final int MAX_EFFECTS = 64;
@@ -89,9 +90,9 @@ public final class ScreenVfxManager {
     // which grows down; authors write screen-space specs knowing that
     private void renderEntry(GuiGraphicsExtractor gui, Entry entry) {
         RenderSpec render = entry.spec().render();
-        RenderPipeline pipeline = render.blend() == BlendMode.ADDITIVE
-                ? ScreenVfxPipelines.ADDITIVE
-                : ScreenVfxPipelines.ALPHA;
+        GuiPipeline pipeline = render.blend() == BlendMode.ADDITIVE
+                ? ScreenVfxPipelines.GUI_ADDITIVE
+                : ScreenVfxPipelines.GUI_ALPHA;
         ParticleSystem sim = entry.system();
         boolean animate = render.animate();
         float[] still = ParticleAtlas.uv(render.sprite());

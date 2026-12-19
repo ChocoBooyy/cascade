@@ -1,7 +1,6 @@
 package dev.chocoboy.cascade.testmod;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -16,6 +15,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -132,8 +132,8 @@ public final class CascadeDemos {
             return Command.SINGLE_SUCCESS;
         }));
         root.then(Commands.literal("stress")
-                .then(Commands.argument("count", IntegerArgumentType.integer(1, 256)).executes(ctx -> {
-                    int count = IntegerArgumentType.getInteger(ctx, "count");
+                .then(Commands.argument("count", IntegerArgument.integer(1, 256)).executes(ctx -> {
+                    int count = IntegerArgument.getInteger(ctx, "count");
                     if (isClient.getAsBoolean()) {
                         CascadeClientDemo.stress(count);
                     }
