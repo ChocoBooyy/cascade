@@ -1,5 +1,6 @@
 package dev.chocoboy.cascade.client;
 
+import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
@@ -80,7 +81,10 @@ public final class PostFx {
                 return;
             }
             // the chain runs over the capture, not the frame: its "minecraft:main" is our capture target
-            chain.process(capture, GraphicsResourceAllocator.UNPOOLED);
+            FrameGraphBuilder frame = new FrameGraphBuilder();
+            chain.addToFrame(frame, capture.width, capture.height,
+                    PostChain.TargetBundle.of(PostChain.MAIN_TARGET_ID, frame.importExternal("main", capture)));
+            frame.execute(GraphicsResourceAllocator.UNPOOLED);
             BloomBlit.addTo(capture, mc.gameRenderer.mainRenderTarget());
         } catch (RuntimeException e) {
             failed = true;
