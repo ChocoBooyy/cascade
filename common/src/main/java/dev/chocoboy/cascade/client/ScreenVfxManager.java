@@ -28,7 +28,6 @@ public final class ScreenVfxManager {
     private static final ScreenVfxManager INSTANCE = new ScreenVfxManager();
     private static final Logger LOGGER = LoggerFactory.getLogger("Cascade");
 
-
     // screen effects are cosmetic, so cap them rather than risk unbounded growth under spam
     private static final int MAX_EFFECTS = 64;
 

@@ -1,5 +1,8 @@
 package dev.chocoboy.cascade.neoforge.net;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
@@ -50,8 +53,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 // the round-trip guard for the wire and json spec paths. the gametest server exits before any datapack
 // reload, so nothing else machine-checks that what an author writes is what a client decodes; this suite
